@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java — wyjątki, Spring, Result</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #fff;
+      --text: #1a1a1a;
+      --muted: #555;
+      --border: #ddd;
+      --accent: #c2410c;
+      --code-bg: #f4f4f5;
+      --star: #ca8a04;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    h1 { font-size: 1.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+    h2 { font-size: 1.28rem; margin-top: 2.25rem; color: var(--accent); }
+    h3 { font-size: 1.05rem; margin-top: 1.4rem; }
+
+    p { margin: 0.75rem 0; }
+    ul, ol { margin: 0.5rem 0 1rem; padding-left: 1.5rem; }
+    li { margin: 0.35rem 0; }
+
+    .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+    .must-know::after { content: " ★"; color: var(--star); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #fff7ed; font-weight: 600; }
+
+    .keyword {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin: 0.6rem 0;
+    }
+
+    .keyword strong { display: block; color: var(--accent); margin-bottom: 0.25rem; }
+    .keyword p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+    .trap {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .good {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .flow-box, .map-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+
+    pre code { background: none; padding: 0; color: inherit; }
+
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0 2rem;
+    }
+
+    .toc ol { margin: 0.5rem 0 0; columns: 2; column-gap: 1.5rem; }
+    .toc a { color: var(--accent); text-decoration: none; font-size: 0.92rem; }
+    .toc a:hover { text-decoration: underline; }
+
+    .back { margin-bottom: 1.5rem; font-size: 0.9rem; }
+    .back a { color: var(--accent); }
+
+    .qa-item { margin: 0.9rem 0 0.5rem; }
+    .qa-item p { margin: 0.25rem 0 0; font-size: 0.92rem; color: var(--muted); }
+    .level-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-top: 1.25rem;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  </style>
+</head>
+<body>
+
+<p class="back"><a href="../index.html">← Spis tutoriali</a></p>
+
+<h1>Wyjątki w Javie i Spring — filozofia, ewolucja, praktyka</h1>
+<p class="meta">Checked vs unchecked, warstwy aplikacji, <code>@RestControllerAdvice</code>, Result/Either w Java 21<br>
+Format: samodzielny HTML, offline · Sekcja ciekawostek: skrócona (15 pozycji)</p>
+
+<nav class="toc">
+  <strong>Spis treści</strong>
+  <ol>
+    <li><a href="#fundamenty">Fundamenty</a></li>
+    <li><a href="#historia">Rys historyczny</a></li>
+    <li><a href="#checked-porażka">Dlaczego checked nie wygrały</a></li>
+    <li><a href="#runtime-standard">RuntimeException — standard</a></li>
+    <li><a href="#kiedy-checked">Kiedy checked ma sens</a></li>
+    <li><a href="#antywzorce">Antywzorce przy unchecked</a></li>
+    <li><a href="#zlote-zasady">Złote zasady</a></li>
+    <li><a href="#alternatywy">Result / Railway + ciekawostki</a></li>
+    <li><a href="#ciekawostki">Ciekawostki — krótkie odpowiedzi</a></li>
+    <li><a href="#bledy">Typowe błędy</a></li>
+  </ol>
+</nav>
+
+<h2 id="fundamenty">Część 0 — Fundamenty</h2>
+
+<p>W Javie każdy błąd to obiekt dziedziczący po <code>Throwable</code>. Dzielimy go na <strong>checked</strong> (<code>Exception</code> poza <code>RuntimeException</code>) — kompilator wymusza <code>throws</code> lub <code>catch</code> — oraz <strong>unchecked</strong> (<code>RuntimeException</code>, <code>Error</code>) — bez obowiązku deklaracji.</p>
+
+<p>W typowej aplikacji Spring (REST, hexagon, DDD) błędy biznesowe i techniczne w warstwie domenowej oraz aplikacyjnej są dziś zwykle <code>RuntimeException</code>, a granica HTTP tłumaczy je na statusy w jednym miejscu (<code>@RestControllerAdvice</code>). Checked exceptions zostały głównie w API JDK i niskopoziomowych bibliotekach I/O.</p>
+
+<div class="flow-box">
+<pre><code>Throwable
+ ├── Error          (OutOfMemoryError — nie łap)
+ └── Exception
+      ├── IOException, SQLException …  → CHECKED (kompilator)
+      └── RuntimeException             → UNCHECKED (domyślny wybór w biznesie)
+           ├── IllegalArgumentException
+           └── OrderNotFoundException (Twoja domena)</code></pre>
+</div>
+
+<hr>
+
+<h2 id="historia">Część 1 — Rys historyczny i intencje twórców Javy</h2>
+
+<p>Java 1.0 (1996) wprowadziła checked exceptions wzorowane na doświadczeniach z języków takich jak Modula-3 i CLU. James Gosling i zespół chcieli, aby <strong>kontrakt metody był jawny</strong>: jeśli operacja może się nie udać z powodu sieci, dysku lub bazy, wywołujący <em>musi</em> to obsłużyć — podobnie jak sygnatura typów wymusza poprawne typy argumentów.</p>
+
+<div class="keyword">
+  <strong>Problem, który chciano rozwiązać</strong>
+  <p>„Cicha” ignoracja błędów (jak w wielu API C), wycieki zasobów przy I/O oraz brak dokumentacji ryzyka w sygnaturze. <code>IOException</code> przy <code>read()</code> mówi: „ta metoda może paść — zdecyduj, co robisz”.</p>
+</div>
+
+<p>Na papierze to brzmi jak bezpieczne programowanie przez kontrakt — kompilator jako współpracownik reviewera.</p>
+
+<pre><code>// Wizja z lat 90.: jawny kontrakt
+void copyFile(Path src, Path dst) throws IOException {
+    Files.copy(src, dst); // wywołujący MUSI obsłużyć lub przekazać dalej
+}</code></pre>
+
+<p>Pierwsze API enterprise (JDBC → <code>SQLException</code>, RMI, serwlety) założyły checked jako normę. Całe pokolenie programistów uczyło się: „biznes + baza = throws SQLException”.</p>
+
+<hr>
+
+<h2 id="checked-porażka">Część 2 — Dlaczego eksperyment z checked nie przetrwał próby czasu?</h2>
+
+<h3>Choroby systemów biznesowych</h3>
+
+<table>
+  <thead>
+    <tr><th>Objaw</th><th>Mechanizm</th><th>Skutek architektoniczny</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Exception swallowing</td><td><code>catch (Exception e) { }</code> lub log bez rethrow</td><td>Błąd znika; stan danych i UX się rozjeżdżają</td></tr>
+    <tr><td>Ladder of throws</td><td>Każda warstwa dopisuje <code>throws IOException</code></td><td>Szczegóły JDBC/HTTP w interfejsie serwisu domenowego</td></tr>
+    <tr><td>Łamanie Open/Closed</td><td>Nowy checked w bibliotece wymusza zmianę wszystkich <code>throws</code></td><td>Kaskadowe PR-y przez 20 modułów</td></tr>
+    <tr><td>Wrap &amp; lose</td><td><code>throw new Exception(e.getMessage())</code></td><td>Giniesz <code>cause</code> i typ — debugging w produkcji cierpi</td></tr>
+  </tbody>
+</table>
+
+<pre><code>// Źle — antywzorzec lat 2000–2010
+public OrderDto getOrder(String id) throws SQLException, IOException {
+    try {
+        return repo.find(id);
+    } catch (SQLException e) {
+        return null; // „obsłużyłem”
+    }
+}</code></pre>
+
+<h3>Java 8 — cios w checked</h3>
+
+<p>Lambdy i <code>Stream</code> nie przyjmują wyjątków checked bez boilerplate (<code>throwing wrapper</code>). <code>CompletableFuture</code>, <code>ExecutorService</code> i frameworki reaktywne promują unchecked lub błędy w kanale wartości — checked stają się niewygodne w składni, którą zespół i tak używa codziennie.</p>
+
+<pre><code>// Checked w Stream — niewygodne; zwykle obchodzone „hackiem” lub zmianą na unchecked
+list.forEach(path -&gt; Files.readString(path)); // błąd kompilacji: IOException</code></pre>
+
+<h3>Inne języki i Spring</h3>
+
+<table>
+  <thead>
+    <tr><th>Środowisko</th><th>Podejście</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>C#</td><td>Brak checked; <code>try/catch</code> opcjonalne; async/errors przez wyjątki + typy wyniku</td></tr>
+    <tr><td>Kotlin</td><td>Brak checked; <code>Result</code>, <code>runCatching</code>; Java-interop przez adnotacje</td></tr>
+    <tr><td>Scala</td><td><code>Try</code>, <code>Either</code>; wyjątki głównie dla exceptional cases</td></tr>
+    <tr><td>Spring / Guava (wcześniej)</td><td>Niekiedy <code>UncheckedIOException</code> jako most; dziś: własne runtime + global handler</td></tr>
+  </tbody>
+</table>
+
+<p>Spring Data, WebMvc i większość starterów nie wymusza checked w Twoim kodzie — oczekują runtime + transakcji + advice.</p>
+
+<hr>
+
+<h2 id="runtime-standard" class="must-know">Część 3 — Dominacja RuntimeException — obecny standard</h2>
+
+<h3>Dlaczego ~95% przypadków to unchecked?</h3>
+
+<ul>
+  <li>Interfejsy warstw nie zanieczyszczają się szczegółami infrastruktury.</li>
+  <li>Kompilator nie zmusza do pustych <code>catch</code> — odpowiedzialność jest w designie API i w testach.</li>
+  <li>Spójne z AOP: transakcje (<code>@Transactional</code> rollback przy unchecked), security, retry.</li>
+  <li>Spring mapuje jeden wyjątek domenowy na HTTP w jednym miejscu.</li>
+</ul>
+
+<pre><code>// Źle — generyczny komunikat, bez typu domenowego
+if (order == null) {
+    throw new RuntimeException("not found");
+}
+
+// Dobrze — typowany wyjątek domenowy (unchecked)
+public final class OrderNotFoundException extends RuntimeException {
+    public OrderNotFoundException(OrderId id) {
+        super("Order not found: " + id);
+    }
+}</code></pre>
+
+<h3>Architektura obsługi błędów</h3>
+
+<div class="map-box">
+<pre><code>┌─────────────┐    OrderNotFoundException     ┌──────────────────────┐
+│  Controller │ ◄── (nie łap lokalnie) ────── │  Application Service │
+└──────┬──────┘                               └──────────┬───────────┘
+       │                                                 │
+       │                      @Transactional             │
+       │              rollbackOn RuntimeException       ▼
+       │                                        ┌────────────────┐
+       └──────────────► @RestControllerAdvice ◄─│  Domain / Repo │
+                         ProblemDetail 404       └────────────────┘</code></pre>
+</div>
+
+<pre><code>// Dobrze — jeden handler, spójne ProblemDetail (RFC 7807)
+@RestControllerAdvice
+class ApiExceptionHandler {
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    ProblemDetail notFound(OrderNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    ProblemDetail db(DataAccessException ex) {
+        log.error("DB failure", ex);
+        return ProblemDetail.forStatus(INTERNAL_SERVER_ERROR);
+    }
+}</code></pre>
+
+<p>Pułapka: łapanie wyjątków w kontrolerze „żeby zwrócić 404” — duplikujesz logikę; lepiej rzucić z serwisu i scalić w advice.</p>
+
+<pre><code>// Źle — wielokrotna obsługa w każdym endpoincie
+@GetMapping("/{id}")
+Order get(@PathVariable String id) {
+    try {
+        return service.find(id);
+    } catch (OrderNotFoundException e) {
+        throw new ResponseStatusException(NOT_FOUND);
+    }
+}</code></pre>
+
+<hr>
+
+<h2 id="kiedy-checked" class="must-know">Część 4 — Kiedy checked exceptions nadal mają sens?</h2>
+
+<p>Checked są uzasadnione tam, gdzie <strong>odzyskanie jest realistyczne</strong> i <strong>API jest stabilnym kontraktem biblioteki</strong>, a nie wewnętrzną warstwą aplikacji.</p>
+
+<ul>
+  <li>Niskopoziomowe biblioteki publiczne (parser plików, konektor sieciowy) — konsument świadomie wybiera retry vs fail.</li>
+  <li>Bezpośrednie I/O w małym narzędziu CLI — <code>IOException</code> przy <code>main</code> jest czytelne.</li>
+  <li>API zgodne z JDK — np. implementacja <code>InputStream</code>; nie walcz z ekosystemem.</li>
+</ul>
+
+<div class="good">
+  <strong>Checklista — dwa warunki łącznie (AND)</strong>
+  <ol style="margin:0.5rem 0 0;">
+    <li><strong>Odzyskanie bez stack trace:</strong> wywołujący ma sensowną alternatywę (inna ścieżka, retry, pominięcie pliku) — nie tylko „pokaż błąd użytkownikowi”.</li>
+    <li><strong>Publiczne API biblioteki:</strong> publikujesz JAR dla nieznanych zespołów; checked dokumentuje ryzyko w sygnaturze lepiej niż Javadoc w 200 implementacjach wewnętrznych.</li>
+  </ol>
+</div>
+
+<p>W aplikacji Spring (warstwy wewnętrzne) — zwykle mapuj checked z JDBC/HTTP na runtime lub <code>Result</code> na granicy adaptera, nie przenoś <code>throws SQLException</code> do interfejsu domenowego.</p>
+
+<pre><code>// Dobrze — adapter infrastruktury owija checked raz
+class JdbcOrderRepository implements OrderRepository {
+    @Override
+    public Order load(OrderId id) {
+        try {
+            return query(id);
+        } catch (SQLException e) {
+            throw new DataAccessResourceFailureException("load order " + id, e);
+        }
+    }
+}</code></pre>
+
+<hr>
+
+<h2 id="antywzorce">Część 5 — Antywzorce przy przejściu na RuntimeException</h2>
+
+<table>
+  <thead>
+    <tr><th>Antywzorzec</th><th>Dlaczego szkodzi</th><th>Lepiej</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Log na każdej warstwie</td><td>Ten sam stack 5× w ELK</td><td>Loguj raz przy granicy lub w advice</td></tr>
+    <tr><td><code>new RuntimeException(e.getMessage())</code></td><td>Brak <code>cause</code></td><td><code>new X("ctx", e)</code></td></tr>
+    <tr><td>Wyjątki w pętli / flow control</td><td>Koszt stack trace, nieczytelny flow</td><td>Zwróć <code>Optional</code> / <code>Result</code></td></tr>
+    <tr><td>Łapanie <code>Exception</code></td><td>Połyka błędy programistyczne</td><td>Łap konkretne typy lub nie łap</td></tr>
+    <tr><td>Mix biznes + 500</td><td><code>OrderNotFound</code> → 500</td><td>Mapowanie typ → status w advice</td></tr>
+  </tbody>
+</table>
+
+<pre><code>// Źle — sterowanie przepływem wyjątkiem
+User findUser(String email) {
+    try {
+        return repo.byEmail(email);
+    } catch (UserNotFoundException e) {
+        return createGuest(); // normalna ścieżka przez catch
+    }
+}
+
+// Dobrze — jawna gałąź
+User findUser(String email) {
+    return repo.findByEmail(email).orElseGet(this::createGuest);
+}</code></pre>
+
+<pre><code>// Źle — gubienie cause
+catch (SQLException e) {
+    throw new OrderPersistenceException(e.getMessage());
+}
+
+// Dobrze
+catch (SQLException e) {
+    throw new OrderPersistenceException("save order " + order.id(), e);
+}</code></pre>
+
+<hr>
+
+<h2 id="zlote-zasady">Część 6 — Złote zasady (osobisty standard)</h2>
+
+<ol>
+  <li><strong>Domena i aplikacja:</strong> własne <code>RuntimeException</code> (lub <code>Result</code>) — bez <code>throws IOException</code> w portach.</li>
+  <li><strong>Jeden punkt tłumaczenia na HTTP/kafka:</strong> <code>@RestControllerAdvice</code>, <code>@ControllerAdvice</code>, listener error handler.</li>
+  <li><strong>Rollback transakcji:</strong> błędy biznesowe jako unchecked; checked nie rollbackują domyślnie — nie mieszaj semantyk.</li>
+  <li><strong>Komunikat dla klienta ≠ stack trace:</strong> <code>ProblemDetail</code> / kod błędu; szczegóły tylko w logu (z <code>cause</code>).</li>
+  <li><strong>Hierarchy płaska:</strong> 5–15 typów wystarczy; unikaj głębokiego drzewa „dla każdego pola”.</li>
+  <li><strong>Nie łap, żeby rzucić inny, chyba że dodajesz kontekst</strong> lub zmieniasz granicę abstrakcji (adapter → runtime).</li>
+  <li><strong>Błąd walidacji wejścia:</strong> często 400 bez wyjątku (<code>BindingResult</code>, Bean Validation) lub dedykowany <code>ValidationException</code>.</li>
+  <li><strong>Testy:</strong> <code>assertThrows(OrderNotFoundException.class, () -&gt; service.get(id))</code> — kontrakt jak API.</li>
+</ol>
+
+<hr>
+
+<h2 id="alternatywy">Część 7 — Ciekawostki i nowe szlaki: bez wyjątków biznesowych</h2>
+
+<h3>Dlaczego część branży rezygnuje z rzucania przy błędach biznesowych?</h3>
+
+<ul>
+  <li><strong>Koszt:</strong> utworzenie wyjątku zbiera stack trace (do JDK 9+ można ograniczyć przez <code>-XX:-StackTraceInThrowable</code>, ale to rzadkość).</li>
+  <li><strong>Kontrola przepływu:</strong> wyjątek to ukryty skok — trudniej śledzić ścieżki niż przy zwracanym typie.</li>
+  <li><strong>Typowanie:</strong> sygnatura <code>Order place(OrderCmd cmd)</code> nie mówi, że może „rzucić”; <code>Result&lt;Order, PlaceError&gt;</code> wymusza obsługę przy kompilacji (w stylu Railway Oriented Programming).</li>
+</ul>
+
+<p>To nie znaczy „nigdy throw” — awarie infrastruktury (OOM, bug NPE) nadal są wyjątkami. Chodzi o <em>oczekiwane</em> odmowy reguł biznesowych (brak towaru, limit kredytu).</p>
+
+<h3>Result / Either w Java 21 — przykład minimalny</h3>
+
+<pre><code>sealed interface PlaceOrderResult permits PlaceOrderResult.Success, PlaceOrderResult.Failure {}
+
+record Success(Order order) implements PlaceOrderResult {}
+record Failure(PlaceOrderError error) implements PlaceOrderResult {}
+
+sealed interface PlaceOrderError permits InsufficientStock, InvalidQuantity {}
+record InsufficientStock(ProductId id) implements PlaceOrderError {}
+record InvalidQuantity(int qty) implements PlaceOrderError {}
+
+PlaceOrderResult place(PlaceOrder cmd) {
+    if (cmd.quantity() &lt;= 0) {
+        return new Failure(new InvalidQuantity(cmd.quantity()));
+    }
+    if (!stock.has(cmd.productId(), cmd.quantity())) {
+        return new Failure(new InsufficientStock(cmd.productId()));
+    }
+    return new Success(orderFactory.create(cmd));
+}
+
+// Konsument — pattern matching (Java 21)
+String message = switch (place(cmd)) {
+    case Success(Order o) -&gt; "OK: " + o.id();
+    case Failure(InsufficientStock e) -&gt; "Brak towaru: " + e.id();
+    case Failure(InvalidQuantity e) -&gt; "Zła ilość: " + e.qty();
+};</code></pre>
+
+<p><code>Either&lt;L,R&gt;</code> (Vavr) to ten sam pomysł z generykami — lewa strona błąd, prawa sukces. „Railway”: albo jesteś na torze sukcesu, albo skręcasz na tor błędu bez throw.</p>
+
+<h3>Kiedy Result, kiedy RuntimeException?</h3>
+
+<table>
+  <thead>
+    <tr><th>Sytuacja</th><th>RuntimeException</th><th>Result / Either</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>REST + Spring, kilka typów błędów</td><td>★ prostsze z advice</td><td>Możliwe, ale więcej mapowania w kontrolerze</td></tr>
+    <tr><td>Wiele kroków walidacji w jednej metodzie</td><td>Łatwo skończyć z 6 throw</td><td>★ łańcuch bez throw</td></tr>
+    <tr><td>Publiczne API biblioteki funkcyjnej</td><td>Mniej idiomatyczne</td><td>★ jawny kontrakt</td></tr>
+    <tr><td>Niespodziewana awaria JVM/IO</td><td>★ naturalne</td><td>Nie zastępuj OOM Resultem</td></tr>
+  </tbody>
+</table>
+
+<div class="trap">
+  Pułapka: <code>Result</code> w każdej metodzie w 200-klassowym monolicie bez dyscypliny → boilerplate gorszy niż checked. Stosuj na granicach use case lub w rdzeniu reguł, nie wszędzie „na modę”.
+</div>
+
+<hr>
+
+<h2 id="ciekawostki">Ciekawostki — krótkie odpowiedzi</h2>
+
+<p class="level-tag">Junior / Mid</p>
+
+<div class="qa-item"><strong>1. Czy Error dziedziczyć w aplikacji?</strong><p>Nie. <code>Error</code> to poważne problemy JVM; nie buduj hierarchii biznesowej pod nim.</p></div>
+<div class="qa-item"><strong>2. Czy finally zawsze się wykona?</strong><p>Prawie zawsze; wyjątki: <code>System.exit</code>, crash JVM, kill -9.</p></div>
+<div class="qa-item"><strong>3. Multi-catch?</strong><p><code>catch (IOException | SQLException e)</code> — jeden blok, jeden typ <code>e</code> (wspólny nadtyp).</p></div>
+<div class="qa-item"><strong>4. try-with-resources?</strong><p>Auto-<code>close()</code>; suppressowane wyjątki z close trafiają do <code>getSuppressed()</code>.</p></div>
+<div class="qa-item"><strong>5. Czy Spring łapie checked w @Transactional?</strong><p>Domyślnie rollback tylko przy unchecked i <code>Error</code>; checked trzeba jawinie oznaczyć <code>rollbackFor</code>.</p></div>
+
+<p class="level-tag">Mid / Senior</p>
+
+<div class="qa-item"><strong>6. UncheckedIOException?</strong><p>Most JDK: owija <code>IOException</code> w runtime dla lambd (np. <code>Files.walk</code> w streamie).</p></div>
+<div class="qa-item"><strong>7. ResponseEntityExceptionHandler vs własny advice?</strong><p>Spring dostarcza bazę dla MVC; w Boot 3 często i tak dodajesz własne mapowanie domenowe obok <code>ProblemDetail</code>.</p></div>
+<div class="qa-item"><strong>8. @ExceptionHandler na interfejsie?</strong><p>Działa na klasie kontrolera/advice; nie zastępuje globalnej polityki dla całej aplikacji.</p></div>
+<div class="qa-item"><strong>9. SneakyThrows (Lombok)?</strong><p>Omija kompilator — antywzorzec w kodzie produkcyjnym zespołowym.</p></div>
+<div class="qa-item"><strong>10. Virtual threads a wyjątki?</strong><p>Semantyka ta sama; pinning przy synchronized + native I/O to inny problem niż model wyjątków.</p></div>
+
+<p class="level-tag">Pułapki</p>
+
+<div class="qa-item"><strong>11. catch (Throwable)?</strong><p>Łapiesz też <code>Error</code> — prawie zawsze błąd.</p></div>
+<div class="qa-item"><strong>12. return w finally?</strong><p>Może połknąć wyjątek z try — unikaj.</p></div>
+<div class="qa-item"><strong>13. fillInStackTrace?</strong><p>Kosztowne; niektóre biblioteki nadpisują dla lekkich wyjątków (rzadko w app kodzie).</p></div>
+<div class="qa-item"><strong>14. Exception jako return type w REST?</strong><p>Nie rzucaj wrappera „dla porządku”; używaj typów domenowych lub ProblemDetail.</p></div>
+<div class="qa-item"><strong>15. GraalVM native image?</strong><p>Stack trace i klasy wyjątków wymagają konfiguracji reflectivity — kolejny powód, by nie polegać na setkach dynamicznych typów błędów.</p></div>
+
+<hr>
+
+<h2 id="bledy">Typowe błędy</h2>
+
+<ol>
+  <li>Deklarowanie <code>throws Exception</code> na wszystkim — bezużyteczny kontrakt.</li>
+  <li>Mapowanie każdego błędu na HTTP 500 „żeby było bezpiecznie”.</li>
+  <li>Brak rozróżnienia błąd klienta (4xx) vs serwera (5xx) w advice.</li>
+  <li>Logowanie pełnego body requestu przy każdym wyjątku (RODO / PCI).</li>
+  <li>Ponowne rzucanie bez <code>cause</code> po wywołaniu zewnętrznym API.</li>
+  <li>Używanie wyjątków do walidacji formularza zamiast Bean Validation.</li>
+  <li>Łapanie <code>NullPointerException</code> zamiast naprawy invariantów i Optional.</li>
+  <li>Współdzielenie jednej klasy wyjątku dla „not found” i „conflict”.</li>
+  <li>Ignorowanie <code>getSuppressed()</code> przy debugowaniu try-with-resources.</li>
+  <li>Kopiowanie stack trace do odpowiedzi JSON w produkcji.</li>
+</ol>
+
+</body>
+</html>
