@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nowoczesny JavaScript (ES6+) — fundament dla Javy</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #fff;
+      --text: #1a1a1a;
+      --muted: #555;
+      --border: #ddd;
+      --accent: #ca8a04;
+      --code-bg: #f4f4f5;
+      --star: #ca8a04;
+      --java: #b45309;
+      --ts: #3178c6;
+      --old: #78716c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    h1 { font-size: 1.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+    h2 { font-size: 1.35rem; margin-top: 2.5rem; color: var(--accent); }
+    h3 { font-size: 1.08rem; margin-top: 1.5rem; color: var(--text); }
+    h4 { font-size: 0.98rem; margin-top: 1.1rem; color: var(--muted); }
+
+    p { margin: 0.75rem 0; }
+    ul, ol { margin: 0.5rem 0 1rem; padding-left: 1.5rem; }
+    li { margin: 0.35rem 0; }
+
+    .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+    .must-know::after { content: " ★"; color: var(--star); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.92rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #fefce8; font-weight: 600; }
+
+    code {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    pre code { background: none; padding: 0; color: inherit; }
+
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0 2rem;
+    }
+
+    .toc ol { margin: 0.5rem 0 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .back { margin-bottom: 1.5rem; font-size: 0.9rem; }
+    .back a { color: var(--accent); }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    .box {
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin: 0.85rem 0;
+      font-size: 0.94rem;
+    }
+
+    .box-java { background: #fffbeb; border-left: 4px solid var(--java); }
+    .box-ts { background: #eff6ff; border-left: 4px solid var(--ts); }
+    .box-history { background: #f5f5f4; border-left: 4px solid var(--old); }
+    .box strong { display: inline-block; margin-bottom: 0.2rem; }
+
+    .pitfall {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+    }
+
+    .pitfall h4 { margin-top: 0; color: #b91c1c; }
+    .pitfall .label-wrong { color: #b91c1c; font-size: 0.85rem; font-weight: 600; }
+    .pitfall .label-ok { color: #15803d; font-size: 0.85rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<p class="back"><a href="../index.html">← Spis tutoriali</a></p>
+
+<h1>Nowoczesny JavaScript (ES6+) — fundament dla programisty Javy</h1>
+<p class="meta">Perspektywa Javy · <code>let</code>/<code>const</code> · funkcje · tablice · async/await · moduły · pułapki intuicji przed TypeScript i React/Node<br>
+Format: HTML (otwórz w przeglądarce) · Bez osobnej sekcji ciekawostek (wbudowane w część 6)</p>
+
+<nav class="toc">
+  <strong>Spis treści</strong>
+  <ol>
+    <li><a href="#fundamenty">Fundamenty</a></li>
+    <li><a href="#zmienne">Zmienne i typy</a></li>
+    <li><a href="#funkcje">Funkcje</a></li>
+    <li><a href="#obiekty">Obiekty i tablice</a></li>
+    <li><a href="#async">Asynchroniczność</a></li>
+    <li><a href="#moduly">Moduły i klasy</a></li>
+    <li><a href="#praktyki">Dobre praktyki, błędy i ciekawostki</a></li>
+  </ol>
+</nav>
+
+<h2 id="fundamenty">Fundamenty</h2>
+<p><strong>ECMAScript</strong> (standard za JavaScriptem) od ES2015 (ES6) dostaje coroczne wydania. Współczesny kod aplikacyjny to zwykle <strong>moduły ES</strong>, <code>const</code>/<code>let</code>, <strong>funkcje strzałkowe</strong>, <strong>niemutowalne aktualizacje</strong> przez spread, <strong>Promises</strong> i <strong>async/await</strong> — ten zestaw to minimum przed TypeScriptem, Reactem, Angulariem i Node.</p>
+<p>W Javie masz statyczne typy, wyraźny podział prymitywów/referencji i jedną semantykę <code>==</code> na obiektach (<code>equals</code>). W JS typy są dynamiczne, porównania i <code>this</code> zachowują się inaczej, a „równość” obiektów to tożsamość referencji. Ten tutorial mapuje konstrukcje na Javę i ostrzega przed intuicją przeniesioną z JVM.</p>
+
+<hr>
+
+<h2 id="zmienne" class="must-know">1. Zmienne i podstawowe typy</h2>
+
+<h3><code>let</code> vs <code>const</code> oraz zasięg blokowy</h3>
+<p>Deklaracje wiążą identyfikator do <strong>bloku</strong> <code>{ }</code> (jak zmienna lokalna w pętli w Javie), nie do całej funkcji. Domyślnie używaj <code>const</code>; <code>let</code> gdy wartość ma się zmieniać (liczniki, reassignment).</p>
+<pre><code>const baseUrl = '/api'
+let page = 0
+page += 1
+
+if (true) {
+  const temp = compute()
+  // temp — tylko w tym bloku
+}</code></pre>
+<p><strong>Po co:</strong> przewidywalny zasięg bez „wyciekania” zmiennej z pętli ani przypadkowego nadpisania stałej konfiguracji.</p>
+
+<div class="box box-java"><strong>Java</strong> <code>const</code> ≈ referencja, którą nie przypisujesz ponownie (jak <code>final String url</code> — obiekt za referencją może się mutować). <code>let</code> ≈ zwykła zmienna lokalna. Pułapka: <code>const arr = []; arr.push(1)</code> jest legalne — to nie <code>final ImmutableList</code>.</div>
+<div class="box box-history"><strong>Kiedyś vs dziś</strong> <code>var</code> miał function scope i hoisting („używasz przed deklaracją” bez błędu). Unikaj <code>var</code> w nowym kodzie — minifikatory i linters (ESLint) traktują go jako błąd stylu.</div>
+<div class="box box-ts"><strong>TypeScript / frameworki</strong> <code>const</code> pomaga inferencji (<code>as const</code> w TS). W React state trzymasz często obiekt pod <code>const [state, setState]</code> — mutujesz przez setter, nie reassignment.</div>
+
+<h3>Typy prymitywne vs referencyjne oraz <code>===</code> vs <code>==</code></h3>
+<p>Prymitywy: <code>string</code>, <code>number</code>, <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>symbol</code>, <code>null</code>. Wszystko inne (tablica, data, zwykły obiekt, funkcja) to obiekt w sensie referencji.</p>
+<pre><code>const a = { id: 1 }
+const b = { id: 1 }
+a === b          // false — inne referencje
+
+const n = 42
+n === 42         // true
+
+'' == 0          // true  — rzutowanie przy ==
+'' === 0         // false — bez rzutowania</code></pre>
+<p><strong>Po co:</strong> <code>===</code> (strict) to domyślny wybór — unikasz niespodzianek jak traktowanie pustego stringa jak zera.</p>
+
+<div class="box box-java"><strong>Java</strong> <code>===</code> na prymitywach ≈ <code>==</code>. Na obiektach ≈ porównanie referencji (<code>a == b</code>), nie <code>equals</code>. Pułapka: nie ma wbudowanego <code>equals</code> dla plain object — porównujesz pola ręcznie lub biblioteką.</div>
+
+<h3><code>null</code> vs <code>undefined</code></h3>
+<p><code>undefined</code> — brak wartości (niezainicjalizowana zmienna, brakujący klucz obiektu, funkcja bez <code>return</code>). <code>null</code> — świadomy „brak obiektu” od programisty. W API i modelach często normalizujesz do jednego wariantu.</p>
+
+<div class="box box-java"><strong>Java</strong> <code>null</code> ≈ <code>null</code>. <code>undefined</code> nie istnieje — niezainicjalizowane pole referencyjne też jest <code>null</code> (po przypisaniu). <code>Optional</code> nie ma dokładnego odpowiednika w czystym JS — stąd <code>?.</code> i <code>??</code>.</div>
+<div class="box box-ts"><strong>TypeScript</strong> Przy <code>strictNullChecks</code> musisz rozróżniać <code>string | null | undefined</code> — to jeden z największych zysków z TS dla osób z Javy.</div>
+
+<h3>Truthy / falsy oraz <code>?.</code> i <code>??</code></h3>
+<p>W warunku wartości są rzutowane na boolean. Falsy: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Reszta — truthy (w tym <code>[]</code> i <code>{}</code>).</p>
+<pre><code>const user = getUser()
+const city = user?.address?.city ?? 'nieznane'
+
+const limit = config.limit ?? 50</code></pre>
+<p><strong>Po co:</strong> <code>?.</code> bezpieczny dostęp bez łańcucha <code>if (x &amp;&amp; x.y)</code>. <code>??</code> wartość domyślna tylko dla <code>null</code>/<code>undefined</code>, nie dla <code>0</code> ani <code>""</code>.</p>
+
+<div class="box box-java"><strong>Java</strong> <code>?.</code> ≈ łańcuch Optional (<code>user.flatMap(u -&gt; u.getAddress())...</code>). <code>??</code> ≈ <code>orElse</code> tylko dla null — nie dla „falsy”. Pułapka: <code>if (count)</code> odrzuca <code>count === 0</code>; w Javie <code>if (count != 0)</code> jest bezpieczniejsze dla int.</div>
+
+<hr>
+
+<h2 id="funkcje" class="must-know">2. Funkcje</h2>
+
+<h3>Funkcje strzałkowe, implicit return, <code>this</code></h3>
+<p>Składnia <code>(param) =&gt; wyrażenie</code> lub blok <code>{ }</code>. Jedno wyrażenie bez nawiasów klamrowych — <strong>implicit return</strong>. Strzałki <strong>nie mają własnego <code>this</code></strong> — biorą <code>this</code> z otaczającego zakresu (lexical).</p>
+<pre><code>const double = (n) =&gt; n * 2
+
+const names = users.map((u) =&gt; u.name)
+
+// W React — handler w komponencie klasowym (rzadziej dziś):
+// onClick={() =&gt; this.setState({ open: true })}</code></pre>
+<p><strong>Po co:</strong> zwięzłe callbacki i zachowanie <code>this</code> jak w Javie przy lambdzie w polu klasy (capture otoczenia), nie jak przy metodzie wywołanej „odklejonej”.</p>
+
+<div class="box box-java"><strong>Java</strong> Strzałka ≈ lambda. Metoda <code>function foo() { }</code> ma dynamiczne <code>this</code> (kto wywołał) — to nie metoda instancji w stylu Javy. Pułapka: przekazanie <code>obj.method</code> jako callbacka gubi <code>this</code> — rozwiązanie: strzałka w polu, <code>bind</code> lub metoda w klasie.</div>
+<div class="box box-history"><strong>Kiedyś vs dziś</strong> <code>var self = this</code> albo <code>.bind(this)</code> w każdym callbacku — strzałki to domyślny styl w React (funkcyjne komponenty) i w Promise chains.</div>
+
+<h3>Parametry domyślne i rest (<code>...args</code>)</h3>
+<pre><code>function greet(name = 'gość', punctuation = '!') {
+  return `Cześć, ${name}${punctuation}`
+}
+
+function sum(first, ...rest) {
+  return rest.reduce((acc, n) =&gt; acc + n, first)
+}</code></pre>
+<p><strong>Po co:</strong> czytelne API bez przeciążeń; rest zbiera „resztę” argumentów w tablicę (jak varargs w Javie).</p>
+
+<div class="box box-java"><strong>Java</strong> Domyślne parametry ≈ przeciążenie lub <code>Objects.requireNonNullElse</code>. <code>...rest</code> ≈ <code>int... args</code>. Spread przy wywołaniu: <code>fn(...array)</code> ≈ przekazanie elementów tablicy.</div>
+
+<h3>Funkcje jako wartości (callbacks)</h3>
+<pre><code>function withDelay(ms, callback) {
+  setTimeout(callback, ms)
+}
+
+withDelay(1000, () =&gt; console.log('gotowe'))
+
+// Wyższej rzędu — jak przekazanie Comparator w Javie:
+const byPrice = (a, b) =&gt; a.price - b.price</code></pre>
+<p><strong>Po co:</strong> eventy DOM, timery, <code>array.map</code>, middleware w Express — wzorzec „przekaż co zrobić później”.</p>
+<div class="box box-ts"><strong>Frameworki</strong> W React propsy to często funkcje (<code>onSubmit</code>). Angular i RxJS opierają się na funkcjach jako wartościach w pipeline streamów.</div>
+
+<hr>
+
+<h2 id="obiekty">3. Obiekty i tablice (ES6+)</h2>
+
+<h3>Destrukturyzacja</h3>
+<pre><code>const { id, email, ...rest } = user
+const [head, ...tail] = items
+
+function save({ id, title, published = false }) {
+  // parametry nazwane „w locie”
+}</code></pre>
+<p><strong>Po co:</strong> wyciągnięcie pól bez powtarzania <code>user.id</code>; w React często <code>const { children, className } = props</code>.</p>
+<div class="box box-java"><strong>Java</strong> Brak składni w języku — record destructuring w pattern matching (nowsze JDK) jest odległe; w JS to codzienność.</div>
+
+<h3>Spread (<code>...</code>) — płytkie kopie i aktualizacje</h3>
+<pre><code>const next = { ...state, page: state.page + 1 }
+const merged = [...defaults, ...overrides]
+const clone = [...items]</code></pre>
+<p><strong>Po co:</strong> nowy obiekt/tablica zamiast mutacji — React i Redux wymagają nowej referencji, żeby wykryć zmianę.</p>
+<div class="box box-java"><strong>Java</strong> Spread ≈ <code>new HashMap<>(map)</code> + <code>put</code> na kopii, lub <code>List.copyOf</code> + nowa lista. Pułapka: spread jest <strong>płytki</strong> — zagnieżdżony obiekt jest współdzielony; w Javie shallow copy ma ten sam problem.</div>
+
+<h3>Metody tablicowe</h3>
+<table>
+  <thead><tr><th>Metoda</th><th>Działanie</th><th>Java (Stream)</th></tr></thead>
+  <tbody>
+    <tr><td><code>.map(fn)</code></td><td>transformacja 1:1</td><td><code>map</code></td></tr>
+    <tr><td><code>.filter(fn)</code></td><td>podzbiór spełniający warunek</td><td><code>filter</code></td></tr>
+    <tr><td><code>.find(fn)</code></td><td>pierwszy element lub <code>undefined</code></td><td><code>findFirst</code></td></tr>
+    <tr><td><code>.reduce(fn, init)</code></td><td>akumulacja</td><td><code>reduce</code></td></tr>
+    <tr><td><code>.some(fn)</code></td><td>czy któryś spełnia</td><td><code>anyMatch</code></td></tr>
+    <tr><td><code>.every(fn)</code></td><td>czy wszystkie spełniają</td><td><code>allMatch</code></td></tr>
+  </tbody>
+</table>
+<pre><code>const activeEmails = users
+  .filter((u) =&gt; u.active)
+  .map((u) =&gt; u.email)
+
+const total = items.reduce((sum, item) =&gt; sum + item.price, 0)</code></pre>
+<div class="box box-history"><strong>Kiedyś vs dziś</strong> Pętla <code>for</code> nadal OK w hot path; w kodzie UI/logiki dominują metody funkcyjne — czytelniejsze i łatwiejsze do komponowania z async.</div>
+<div class="box box-ts"><strong>TypeScript</strong> Inferencja typów elementu tablicy w <code>.map</code> zależy od typu źródła — słabe API JSON wymaga jawnego typu lub walidacji (np. Zod).</div>
+
+<hr>
+
+<h2 id="async" class="must-know">4. Asynchroniczność</h2>
+
+<h3>Promises — stany, <code>.then()</code> / <code>.catch()</code></h3>
+<p>Promise to obietnica wartości przyszłej: <strong>pending</strong> → <strong>fulfilled</strong> lub <strong>rejected</strong>. Jedna ścieżka błędu przez łańcuch.</p>
+<pre><code>fetch('/api/users')
+  .then((res) =&gt; {
+    if (!res.ok) throw new Error(res.statusText)
+    return res.json()
+  })
+  .then((data) =&gt; render(data))
+  .catch((err) =&gt; showError(err))</code></pre>
+<p><strong>Po co:</strong> unikanie zagnieżdżonych callbacków („callback hell”); komponowanie kroków I/O.</p>
+
+<div class="box box-java"><strong>Java</strong> Promise ≈ <code>CompletableFuture&lt;T&gt;</code> (<code>thenApply</code>, <code>exceptionally</code>). Pułapka: brak wątku w tle — JS wykonuje <code>.then</code> po zakończeniu bieżącego kodu (mikrozadania), nie „na innym wątku CPU” jak <code>Executor</code>.</div>
+
+<h3><code>async</code> / <code>await</code> i <code>try/catch</code></h3>
+<pre><code>async function loadUser(id) {
+  try {
+    const res = await fetch(`/api/users/${id}`)
+    if (!res.ok) throw new Error('HTTP ' + res.status)
+    return await res.json()
+  } catch (e) {
+  console.error(e)
+  throw e
+  }
+}</code></pre>
+<p>Funkcja <code>async</code> <strong>zawsze zwraca Promise</strong>. <code>await</code> wstrzymuje tylko tę funkcję, nie blokuje wątku UI.</p>
+
+<div class="box box-java"><strong>Java</strong> <code>async/await</code> w JS ≈ sekwencyjny styl jak przy <code>CompletableFuture.join()</code> / Project Loom — ale nadal jeden wątek JS. W Node łatwo zablokować event loop synchronicznym CPU — w Javie osobny wątek by to „ukrył”.</div>
+<div class="box box-ts"><strong>Frameworki</strong> React Server Components, Next.js data fetching, Angular <code>async</code> pipe — wszędzie Promise jako kontrakt API. TS typuje <code>Promise&lt;User&gt;</code>.</div>
+
+<hr>
+
+<h2 id="moduly">5. Moduły i klasy</h2>
+
+<h3>ES Modules — <code>import</code> / <code>export</code></h3>
+<pre><code>// userApi.js
+export async function fetchUser(id) { ... }
+export const MAX_PAGE = 100
+export default function App() { ... }
+
+// main.js
+import App, { fetchUser, MAX_PAGE } from './userApi.js'</code></pre>
+<p><strong>Po co:</strong> jeden plik = jeden moduł, jawne zależności, tree-shaking w bundlerze (Vite, webpack).</p>
+
+<div class="box box-history"><strong>Kiedyś vs dziś</strong> CommonJS (<code>require</code> / <code>module.exports</code>) w Node — nadal w starym kodzie; nowe projekty: <code>"type": "module"</code> lub bundler z ESM. Unikaj mieszania bez potrzeby.</div>
+<div class="box box-java"><strong>Java</strong> Named export ≈ publiczna klasa/metoda w pakiecie. Default export ≈ jedna „główna” klasa w pliku Javy — w TS/ES preferuje się named exports (łatwiejsze refaktoryzacje).</div>
+
+<h3>Klasy</h3>
+<pre><code>class UserService {
+  constructor(baseUrl) {
+    this.baseUrl = baseUrl
+  }
+
+  async get(id) {
+    const res = await fetch(`${this.baseUrl}/users/${id}`)
+    return res.json()
+  }
+}
+
+class AdminService extends UserService {
+  constructor(baseUrl, token) {
+    super(baseUrl)
+    this.token = token
+  }
+}</code></pre>
+<p><strong>Po co:</strong> grupowanie stanu i metod; w wielu projektach frontowych <strong>preferuje się funkcje i plain objects</strong> zamiast głębokich hierarchii klas.</p>
+<div class="box box-java"><strong>Java</strong> Składnia podobna, ale to syntactic sugar na prototypach — nie ma przeciążania, <code>private</code> dopiero w nowszych wersjach (#field). <code>extends</code> działa, lecz kompozycja + funkcje bywa prostsza (jak helpery zamiast dziedziczenia).</div>
+<div class="box box-ts"><strong>TypeScript</strong> <code>class</code> z modyfikatorami <code>public/private/readonly</code> i interfejsami — bliżej Javy. React dziś: głównie funkcje + hooki, nie klasy.</div>
+
+<hr>
+
+<h2 id="praktyki">6. Dobre praktyki, typowe błędy i ciekawostki</h2>
+
+<h3>Dobre praktyki</h3>
+<ul>
+  <li>Domyślnie <code>const</code>; mutację tablic/obiektów zastępuj kopią + spread (szczególnie stan w React).</li>
+  <li>Zawsze <code>===</code>; <code>==</code> tylko świadomie (rzadko).</li>
+  <li>Wartości domyślne: <code>??</code>, nie <code>||</code>, gdy <code>0</code> lub <code>""</code> są poprawne.</li>
+  <li>Async: <code>async/await</code> + <code>try/catch</code>; równoległość — <code>Promise.all</code>, nie sekwencyjne <code>await</code> w pętli bez potrzeby.</li>
+  <li>Proste funkcje i dane zamiast wielkich drzew klas — testowalność i tree-shaking.</li>
+</ul>
+
+<h3>Pułapki intuicji — „źle” vs „dobrze”</h3>
+
+<div class="pitfall">
+  <h4><code>.sort()</code> liczb bez komparatora</h4>
+  <p class="label-wrong">Intuicja: sortuje rosnąco jak <code>Collections.sort</code>.</p>
+  <pre><code>[10, 2, 1].sort()   // [1, 10, 2] — leksykograficznie jak stringi</code></pre>
+  <p class="label-ok">Poprawnie:</p>
+  <pre><code>[10, 2, 1].sort((a, b) =&gt; a - b)   // [1, 2, 10]</code></pre>
+  <p>Elementy są zamieniane na stringi. TS nie zmienia runtime — to wiedza o API.</p>
+</div>
+
+<div class="pitfall">
+  <h4><code>||</code> zamiast <code>??</code> przy domyślnych</h4>
+  <p class="label-wrong">Błąd:</p>
+  <pre><code>const size = user.size || 10   // user.size === 0 → 10 (źle)</code></pre>
+  <p class="label-ok">Poprawnie:</p>
+  <pre><code>const size = user.size ?? 10</code></pre>
+  <p><code>||</code> odrzuca wszystkie falsy; <code>??</code> tylko <code>null</code>/<code>undefined</code>. TS przy union nie wymusza — ale typy ułatwiają zauważyć <code>number | undefined</code>.</p>
+</div>
+
+<div class="pitfall">
+  <h4>Brak <code>await</code> lub <code>forEach</code> + async</h4>
+  <p class="label-wrong">Błąd:</p>
+  <pre><code>const user = loadUser(id)        // Promise, nie User
+ids.forEach(async (id) =&gt; {
+  await save(id)                 // forEach nie czeka na Promises
+})</code></pre>
+  <p class="label-ok">Poprawnie:</p>
+  <pre><code>const user = await loadUser(id)
+await Promise.all(ids.map((id) =&gt; save(id)))</code></pre>
+  <p><code>forEach</code> ignoruje zwracany Promise. TS z <code>no-floating-promises</code> (ESLint) łapie nieużyte Promise.</p>
+</div>
+
+<div class="pitfall">
+  <h4>Porównanie obiektów przez <code>===</code></h4>
+  <p class="label-wrong">Intuicja: te same pola → równe.</p>
+  <pre><code>{ a: 1 } === { a: 1 }   // false</code></pre>
+  <p class="label-ok">Poprawnie: porównaj pola, użyj biblioteki deep-equal lub immutability z known reference.</p>
+  <p>Jak porównanie referencji w Javie bez <code>equals</code>. TS nie dodaje semantyki wartościowej dla plain objects.</p>
+</div>
+
+<div class="pitfall">
+  <h4>Utrata <code>this</code> w callbacku</h4>
+  <p class="label-wrong">Błąd:</p>
+  <pre><code>const svc = new UserService('/api')
+setTimeout(svc.get, 1000)   // this — undefined lub global</code></pre>
+  <p class="label-ok">Poprawnie:</p>
+  <pre><code>setTimeout(() =&gt; svc.get(1), 1000)
+// lub: setTimeout(svc.get.bind(svc), 1000)</code></pre>
+  <p>Metoda oddana bez kontekstu wywołania. Strzałki w polach klasy lub funkcje zamiast metod rozwiązują problem.</p>
+</div>
+
+<div class="pitfall">
+  <h4>Mutacja stanu zamiast kopii (React)</h4>
+  <p class="label-wrong">Błąd:</p>
+  <pre><code>state.items.push(newItem)
+setState(state)   // ta sama referencja — brak re-renderu</code></pre>
+  <p class="label-ok">Poprawnie:</p>
+  <pre><code>setState({ ...state, items: [...state.items, newItem] })</code></pre>
+  <p>React porównuje płytko. TS nie chroni przed mutacją — chroni dyscyplina i typy readonly w props.</p>
+</div>
+
+<h3>Ciekawostki językowe</h3>
+
+<div class="pitfall">
+  <h4><code>typeof null === "object"</code></h4>
+  <p class="label-wrong">Wygląda jak błąd typu.</p>
+  <pre><code>typeof null === 'object'   // true (historyczny bug ECMA)</code></pre>
+  <p class="label-ok">Sprawdzaj: <code>value === null</code> lub <code>value == null</code> (null i undefined). TS: typ <code>null</code> jest osobno od object.</p>
+</div>
+
+<div class="pitfall">
+  <h4>Precyzja <code>0.1 + 0.2</code></h4>
+  <pre><code>0.1 + 0.2 === 0.3   // false</code></pre>
+  <p>IEEE 754 jak <code>double</code> w Javie — zaokrąglenia binarne. Dla pieniędzy: grosze jako integer lub biblioteka decimal.</p>
+</div>
+
+<div class="pitfall">
+  <h4><code>NaN !== NaN</code></h4>
+  <pre><code>const x = Number('oops')
+x === x              // false gdy x jest NaN
+Number.isNaN(x)       // true</code></pre>
+  <p>W Javie <code>Double.NaN != Double.NaN</code> też true. Używaj <code>Number.isNaN</code>, nie globalnego <code>isNaN</code> (rzutuje argument).</p>
+</div>
+
+<h3>Podsumowanie: co daje TypeScript przed frameworkami</h3>
+<table>
+  <thead><tr><th>Obszar JS</th><th>Ryzyko w samym JS</th><th>Wsparcie TS</th></tr></thead>
+  <tbody>
+    <tr><td><code>null</code> / <code>undefined</code></td><td>Dostęp do pól bez sprawdzenia</td><td><code>strictNullChecks</code>, <code>?.</code> w typach</td></tr>
+    <tr><td>API JSON</td><td><code>any</code> w głowie</td><td>interfejsy, generics, Zod</td></tr>
+    <tr><td>Promises</td><td>Brak <code>await</code></td><td><code>Promise&lt;T&gt;</code>, lint floating promises</td></tr>
+    <tr><td>Props / stan React</td><td>Zła kształt obiektu</td><td><code>interface Props</code>, <code>readonly</code></td></tr>
+    <tr><td>Parametry funkcji</td><td>Literówki w polach</td><td>typed destructuring</td></tr>
+  </tbody>
+</table>
+<p>Pełny obraz TypeScriptu: tutorial <a href="../typescript/typescript-mini-tutorial.html">TypeScript — mini-tutorial</a>. Szerszy kontekst JS (event loop, historia): <a href="javascript-mini-tutorial.html">JavaScript — mini-tutorial</a>.</p>
+
+</body>
+</html>
